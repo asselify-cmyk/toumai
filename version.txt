@@ -1,1 +1,1 @@
-version 2 - 23 decembre 2026 - application installable, signalement, blocage, pages legales
+version 3 - deploiement par flux de travail
