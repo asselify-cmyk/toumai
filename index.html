@@ -6,6 +6,10 @@
 <title>Toumaï — Le réseau tchadien</title>
 <meta name="description" content="Toumaï, le réseau social tchadien : publier, répondre, suivre les tendances.">
 <meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toumaï">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b3d2e'/><text x='50' y='70' font-size='62' font-family='Georgia,serif' fill='%23f4c531' text-anchor='middle'>T</text></svg>">
 <style>
 :root{--vert:#0b3d2e;--vert2:#12563f;--or:#f4c531;--rouge:#c8102e;--fond:#f6f4ee;--carte:#ffffff;--texte:#17211c;--gris:#6b7772;--bord:#e2e0d8}
@@ -90,7 +94,7 @@ textarea{resize:vertical;min-height:84px}
     </div>
     <div id="fil"></div>
   </div>
-  <div class="pied">Toumaï · première version · données locales</div>
+  <div class="pied">Toumaï · première version · données locales<br><a href="conditions.html">Conditions d'utilisation</a> · <a href="confidentialite.html">Confidentialité</a></div>
 </main>
 <script>
 (function(){
@@ -99,6 +103,8 @@ textarea{resize:vertical;min-height:84px}
   try{var s=localStorage.getItem(CLE);if(s){etat=JSON.parse(s);}}catch(e){}
   if(!etat.posts){etat.posts=[];}
   if(!etat.comptes){etat.comptes=[];}
+  if(!etat.bloques){etat.bloques=[];}
+  if(!etat.signalements){etat.signalements=[];}
   var vue='accueil', filtre=null;
 
   function sauver(){try{localStorage.setItem(CLE,JSON.stringify(etat));}catch(e){}}
@@ -119,7 +125,7 @@ textarea{resize:vertical;min-height:84px}
 
   function rendre(){
     var zone=document.getElementById('fil');
-    var liste=etat.posts.filter(function(p){return !p.parent;});
+    var liste=etat.posts.filter(function(p){return !p.parent&&etat.bloques.indexOf(p.auteur)<0;});
     if(filtre){liste=liste.filter(function(p){return (p.texte+' ').toLowerCase().indexOf('#'+filtre+' ')>=0||(p.texte+' ').toLowerCase().indexOf('#'+filtre)>=0;});}
     if(vue==='tendances'){liste=liste.slice().sort(function(a,b){return (b.jaime||0)-(a.jaime||0)||b.date-a.date;});}
     else{liste=liste.slice().sort(function(a,b){return b.date-a.date;});}
@@ -133,9 +139,9 @@ textarea{resize:vertical;min-height:84px}
       html+='<article class="carte"><div class="post"><div class="avatar">'+echappe((a.nom||'?').slice(0,1).toUpperCase())+'</div><div class="corps">';
       html+='<div class="qui"><b>'+echappe(a.nom)+'</b><span>@'+echappe(p.auteur)+(a.ville?' · '+echappe(a.ville):'')+'</span><span>· '+quand(p.date)+'</span></div>';
       html+='<div class="texte">'+lienHashtags(p.texte)+'</div>';
-      html+='<div class="actions"><button class="aime'+(aAime?' aime':'')+'" data-like="'+p.id+'">'+(aAime?'Aimé':'J\'aime')+' '+(p.jaime||0)+'</button><button data-rep="'+p.id+'">Répondre</button></div>';
+      html+='<div class="actions"><button class="aime'+(aAime?' aime':'')+'" data-like="'+p.id+'">'+(aAime?'Aimé':'J\'aime')+' '+(p.jaime||0)+'</button><button data-rep="'+p.id+'">Répondre</button>'+(p.auteur!==etat.session?'<button data-sig="'+p.id+'">Signaler</button><button data-bloq="'+p.auteur+'">Bloquer</button>':'')+'</div>';
       html+='<div class="repondre" id="rep-'+p.id+'"><input maxlength="280" placeholder="Écrire une réponse"><button class="bouton or" data-env="'+p.id+'">Envoyer</button></div>';
-      var reps=etat.posts.filter(function(r){return r.parent===p.id;});
+      var reps=etat.posts.filter(function(r){return r.parent===p.id&&etat.bloques.indexOf(r.auteur)<0;});
       if(reps.length){html+='<div class="reponse">';reps.forEach(function(r){html+='<div><small><b>'+echappe(auteur(r.auteur).nom)+'</b> · '+quand(r.date)+'</small><br>'+lienHashtags(r.texte)+'</div>';});html+='</div>';}
       html+='</div></div></article>';
     });
@@ -189,6 +195,8 @@ textarea{resize:vertical;min-height:84px}
       etat.posts.push({id:id(),auteur:etat.session,texte:txt,date:Date.now(),jaime:0,aimes:[],parent:c.dataset.env});
       sauver();rendre();
     }
+    if(c.dataset.sig){etat.signalements.push({post:c.dataset.sig,par:etat.session,date:Date.now()});sauver();alert('Merci. Ce contenu est signalé pour examen.');}
+    if(c.dataset.bloq){if(etat.bloques.indexOf(c.dataset.bloq)<0){etat.bloques.push(c.dataset.bloq);}sauver();rendre();}
     if(c.dataset.tag){filtre=c.dataset.tag;rendre();}
     if(c.id==='effacerfiltre'){filtre=null;rendre();}
   });
@@ -204,6 +212,7 @@ textarea{resize:vertical;min-height:84px}
     sauver();
   }
   afficher();
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 })();
 </script>
 </body>
