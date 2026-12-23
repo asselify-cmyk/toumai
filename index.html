@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toumaï — Le réseau tchadien</title>
+<meta name="description" content="Toumaï, le réseau social tchadien : publier, répondre, suivre les tendances.">
+<meta name="theme-color" content="#0b3d2e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b3d2e'/><text x='50' y='70' font-size='62' font-family='Georgia,serif' fill='%23f4c531' text-anchor='middle'>T</text></svg>">
+<style>
+:root{--vert:#0b3d2e;--vert2:#12563f;--or:#f4c531;--rouge:#c8102e;--fond:#f6f4ee;--carte:#ffffff;--texte:#17211c;--gris:#6b7772;--bord:#e2e0d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+a{color:var(--vert2)}
+header{position:sticky;top:0;z-index:5;background:var(--vert);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .marque{width:36px;height:36px;border-radius:10px;background:var(--or);color:var(--vert);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;font-size:22px}
+.logo h1{font-size:19px;margin:0;letter-spacing:.3px}
+.logo small{display:block;font-size:11px;font-weight:400;opacity:.85;letter-spacing:.2px}
+header button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+main{max-width:620px;margin:0 auto;padding:14px 12px 90px}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:12px;color:var(--gris);margin:8px 0 4px}
+input,textarea{width:100%;border:1px solid var(--bord);border-radius:10px;padding:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--texte)}
+textarea{resize:vertical;min-height:84px}
+.bouton{background:var(--vert);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+.bouton:disabled{opacity:.45;cursor:default}
+.bouton.or{background:var(--or);color:var(--vert)}
+.ligne{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.compteur{font-size:12px;color:var(--gris)}
+.compteur.limite{color:var(--rouge)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;text-align:center;padding:9px 6px;border-radius:999px;border:1px solid var(--bord);background:#fff;font-size:13px;cursor:pointer;color:var(--gris)}
+.tab.actif{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:600}
+.post{display:flex;gap:10px}
+.avatar{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--vert2);color:var(--or);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.post .corps{flex:1;min-width:0}
+.post .qui{font-size:13px;color:var(--gris);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.post .qui b{color:var(--texte);font-size:14px}
+.post .texte{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.hashtag{color:var(--vert2);font-weight:600;cursor:pointer}
+.actions{display:flex;gap:8px;font-size:13px}
+.actions button{background:transparent;border:1px solid var(--bord);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--gris);cursor:pointer}
+.actions button.aime{border-color:var(--rouge);color:var(--rouge)}
+.repondre{margin-top:8px;display:none;gap:8px}
+.repondre.ouvert{display:flex}
+.repondre input{flex:1}
+.reponse{margin-top:10px;padding-left:12px;border-left:2px solid var(--bord);font-size:14px}
+.reponse small{color:var(--gris)}
+.vide{text-align:center;color:var(--gris);font-size:14px;padding:26px 10px}
+.note{font-size:12px;color:var(--gris);margin-top:8px}
+.pied{text-align:center;font-size:11px;color:var(--gris);margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="marque">T</div>
+    <div><h1>Toumaï</h1><small>Le réseau tchadien</small></div>
+  </div>
+  <button id="quitter" style="display:none">Quitter</button>
+</header>
+<main>
+  <section id="entree" class="carte" style="display:none">
+    <h2>Bienvenue sur Toumaï</h2>
+    <p style="font-size:14px;color:var(--gris);margin-top:0">Créez votre compte pour publier. Tout reste pour l'instant sur cet appareil.</p>
+    <label for="nom">Nom affiché</label>
+    <input id="nom" maxlength="40" placeholder="Ex. Acyl Mahamat">
+    <label for="pseudo">Pseudo (sans @)</label>
+    <input id="pseudo" maxlength="20" placeholder="ex. acyl">
+    <label for="ville">Ville</label>
+    <input id="ville" maxlength="30" placeholder="N'Djamena, Abéché, Faya…">
+    <div style="margin-top:14px"><button class="bouton" id="creer">Créer mon compte</button></div>
+    <div class="note" id="erreur"></div>
+  </section>
+
+  <div id="app" style="display:none">
+    <section class="carte">
+      <textarea id="texte" maxlength="280" placeholder="Quoi de neuf au Tchad ?"></textarea>
+      <div class="ligne" style="margin-top:8px">
+        <span class="compteur" id="compteur">0 / 280</span>
+        <button class="bouton" id="publier" disabled>Publier</button>
+      </div>
+    </section>
+    <div class="tabs">
+      <button class="tab actif" data-vue="accueil">Accueil</button>
+      <button class="tab" data-vue="tendances">Tendances</button>
+      <button class="tab" data-vue="profil">Mon profil</button>
+    </div>
+    <div id="fil"></div>
+  </div>
+  <div class="pied">Toumaï · première version · données locales</div>
+</main>
+<script>
+(function(){
+  var CLE='toumai_v1';
+  var etat={comptes:[],posts:[],session:null};
+  try{var s=localStorage.getItem(CLE);if(s){etat=JSON.parse(s);}}catch(e){}
+  if(!etat.posts){etat.posts=[];}
+  if(!etat.comptes){etat.comptes=[];}
+  var vue='accueil', filtre=null;
+
+  function sauver(){try{localStorage.setItem(CLE,JSON.stringify(etat));}catch(e){}}
+  function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function moi(){for(var i=0;i<etat.comptes.length;i++){if(etat.comptes[i].pseudo===etat.session)return etat.comptes[i];}return null;}
+  function echappe(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function lienHashtags(t){
+    return echappe(t).replace(/#([\p{L}\p{N}_]+)/gu,function(m,h){return '<span class="hashtag" data-tag="'+h.toLowerCase()+'">#'+h+'</span>';});
+  }
+  function quand(ts){
+    var d=Math.floor((Date.now()-ts)/1000);
+    if(d<60)return "à l'instant";
+    if(d<3600)return "il y a "+Math.floor(d/60)+" min";
+    if(d<86400)return "il y a "+Math.floor(d/3600)+" h";
+    var x=new Date(ts);return x.getDate()+"/"+(x.getMonth()+1)+"/"+x.getFullYear();
+  }
+  function auteur(p){for(var i=0;i<etat.comptes.length;i++){if(etat.comptes[i].pseudo===p)return etat.comptes[i];}return {nom:p,pseudo:p,ville:''};}
+
+  function rendre(){
+    var zone=document.getElementById('fil');
+    var liste=etat.posts.filter(function(p){return !p.parent;});
+    if(filtre){liste=liste.filter(function(p){return (p.texte+' ').toLowerCase().indexOf('#'+filtre+' ')>=0||(p.texte+' ').toLowerCase().indexOf('#'+filtre)>=0;});}
+    if(vue==='tendances'){liste=liste.slice().sort(function(a,b){return (b.jaime||0)-(a.jaime||0)||b.date-a.date;});}
+    else{liste=liste.slice().sort(function(a,b){return b.date-a.date;});}
+    if(vue==='profil'){liste=liste.filter(function(p){return p.auteur===etat.session;});}
+    var html='';
+    if(filtre){html+='<div class="carte ligne"><span>Mot-dièse <b>#'+echappe(filtre)+'</b></span><button class="bouton or" id="effacerfiltre">Tout voir</button></div>';}
+    if(!liste.length){html+='<div class="vide">Aucune publication pour le moment.</div>';}
+    liste.forEach(function(p){
+      var a=auteur(p.auteur);
+      var aAime=(p.aimes||[]).indexOf(etat.session)>=0;
+      html+='<article class="carte"><div class="post"><div class="avatar">'+echappe((a.nom||'?').slice(0,1).toUpperCase())+'</div><div class="corps">';
+      html+='<div class="qui"><b>'+echappe(a.nom)+'</b><span>@'+echappe(p.auteur)+(a.ville?' · '+echappe(a.ville):'')+'</span><span>· '+quand(p.date)+'</span></div>';
+      html+='<div class="texte">'+lienHashtags(p.texte)+'</div>';
+      html+='<div class="actions"><button class="aime'+(aAime?' aime':'')+'" data-like="'+p.id+'">'+(aAime?'Aimé':'J\'aime')+' '+(p.jaime||0)+'</button><button data-rep="'+p.id+'">Répondre</button></div>';
+      html+='<div class="repondre" id="rep-'+p.id+'"><input maxlength="280" placeholder="Écrire une réponse"><button class="bouton or" data-env="'+p.id+'">Envoyer</button></div>';
+      var reps=etat.posts.filter(function(r){return r.parent===p.id;});
+      if(reps.length){html+='<div class="reponse">';reps.forEach(function(r){html+='<div><small><b>'+echappe(auteur(r.auteur).nom)+'</b> · '+quand(r.date)+'</small><br>'+lienHashtags(r.texte)+'</div>';});html+='</div>';}
+      html+='</div></div></article>';
+    });
+    zone.innerHTML=html;
+  }
+
+  function afficher(){
+    var connecte=!!etat.session;
+    document.getElementById('entree').style.display=connecte?'none':'block';
+    document.getElementById('app').style.display=connecte?'block':'none';
+    document.getElementById('quitter').style.display=connecte?'inline-block':'none';
+    if(connecte)rendre();
+  }
+
+  document.getElementById('creer').onclick=function(){
+    var nom=document.getElementById('nom').value.trim();
+    var pseudo=document.getElementById('pseudo').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+    var ville=document.getElementById('ville').value.trim();
+    var err=document.getElementById('erreur');
+    if(nom.length<2){err.textContent='Indiquez votre nom.';return;}
+    if(pseudo.length<3){err.textContent='Pseudo: 3 caractères minimum, lettres et chiffres.';return;}
+    for(var i=0;i<etat.comptes.length;i++){if(etat.comptes[i].pseudo===pseudo){err.textContent='Ce pseudo est déjà pris.';return;}}
+    etat.comptes.push({nom:nom,pseudo:pseudo,ville:ville,date:Date.now()});
+    etat.session=pseudo;err.textContent='';sauver();afficher();
+  };
+
+  document.getElementById('quitter').onclick=function(){etat.session=null;sauver();afficher();};
+  document.getElementById('texte').addEventListener('input',function(){
+    var n=this.value.length;var c=document.getElementById('compteur');
+    c.textContent=n+' / 280';c.className='compteur'+(n>260?' limite':'');
+    document.getElementById('publier').disabled=(n===0);
+  });
+  document.getElementById('publier').onclick=function(){
+    var t=document.getElementById('texte').value.trim();if(!t)return;
+    etat.posts.push({id:id(),auteur:etat.session,texte:t,date:Date.now(),jaime:0,aimes:[]});
+    document.getElementById('texte').value='';document.getElementById('compteur').textContent='0 / 280';this.disabled=true;sauver();rendre();
+  };
+  document.getElementById('fil').addEventListener('click',function(ev){
+    var c=ev.target.closest?ev.target.closest('button,span'):null;if(!c)return;
+    if(c.dataset.like){
+      var p;for(var i=0;i<etat.posts.length;i++){if(etat.posts[i].id===c.dataset.like)p=etat.posts[i];}
+      if(!p)return;p.aimes=p.aimes||[];var k=p.aimes.indexOf(etat.session);
+      if(k>=0){p.aimes.splice(k,1);}else{p.aimes.push(etat.session);}p.jaime=p.aimes.length;sauver();rendre();
+    }
+    if(c.dataset.rep){
+      var z=document.getElementById('rep-'+c.dataset.rep);if(z)z.classList.toggle('ouvert');
+    }
+    if(c.dataset.env){
+      var z2=document.getElementById('rep-'+c.dataset.env);if(!z2)return;
+      var inp=z2.querySelector('input');var txt=inp.value.trim();if(!txt)return;
+      etat.posts.push({id:id(),auteur:etat.session,texte:txt,date:Date.now(),jaime:0,aimes:[],parent:c.dataset.env});
+      sauver();rendre();
+    }
+    if(c.dataset.tag){filtre=c.dataset.tag;rendre();}
+    if(c.id==='effacerfiltre'){filtre=null;rendre();}
+  });
+  var onglets=document.querySelectorAll('.tab');
+  for(var j=0;j<onglets.length;j++){(function(b){b.onclick=function(){
+    for(var i=0;i<onglets.length;i++)onglets[i].classList.remove('actif');
+    b.classList.add('actif');vue=b.dataset.vue;rendre();
+  };})(onglets[j]);}
+
+  if(!etat.posts.length){
+    etat.posts.push({id:id(),auteur:'toumai',texte:"Toumaï, le réseau tchadien, est ouvert. Publiez, répondez, partagez ce qui se passe près de vous. #Tchad",date:Date.now()-3600000,jaime:0,aimes:[]});
+    if(!etat.comptes.length){etat.comptes.push({nom:'Toumaï',pseudo:'toumai',ville:"N'Djamena",date:Date.now()});}
+    sauver();
+  }
+  afficher();
+})();
+</script>
+</body>
+</html>
